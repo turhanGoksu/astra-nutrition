@@ -1,0 +1,394 @@
+{
+  "$defs": {
+    "AmountStatus": {
+      "description": "How the grams of an item were obtained.",
+      "enum": [
+        "measured",
+        "converted",
+        "assumed_portion",
+        "unconvertible",
+        "unparseable"
+      ],
+      "title": "AmountStatus",
+      "type": "string"
+    },
+    "ItemResult": {
+      "description": "One food item of the meal.\n\nThe status decides which fields are set, checked when an item is created:\n\n- ``ok``, ``estimated``: ``food_id``, ``grams`` and ``nutrition``;\n- ``amount_unknown``: ``food_id`` only;\n- ``unmatched``: none of the three.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ItemStatus"
+        },
+        "food_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Food Id"
+        },
+        "food_name_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Food Name En"
+        },
+        "food_name_tr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Food Name Tr"
+        },
+        "food_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Food Source"
+        },
+        "match_method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MatchMethod"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "match_similarity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Match Similarity"
+        },
+        "best_candidate_food_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Best Candidate Food Id"
+        },
+        "grams": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grams"
+        },
+        "amount_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AmountStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "amount_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Detail"
+        },
+        "nutrition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Nutrition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "name",
+        "amount",
+        "status"
+      ],
+      "title": "ItemResult",
+      "type": "object"
+    },
+    "ItemStatus": {
+      "description": "How one item contributes to the totals.",
+      "enum": [
+        "ok",
+        "estimated",
+        "amount_unknown",
+        "unmatched"
+      ],
+      "title": "ItemStatus",
+      "type": "string"
+    },
+    "MatchMethod": {
+      "description": "Which stage produced a match.",
+      "enum": [
+        "exact",
+        "fuzzy",
+        "embedding",
+        "llm"
+      ],
+      "title": "MatchMethod",
+      "type": "string"
+    },
+    "Nutrition": {
+      "properties": {
+        "kcal": {
+          "title": "Kcal",
+          "type": "number"
+        },
+        "protein_g": {
+          "title": "Protein G",
+          "type": "number"
+        },
+        "carbs_g": {
+          "title": "Carbs G",
+          "type": "number"
+        },
+        "fat_g": {
+          "title": "Fat G",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kcal",
+        "protein_g",
+        "carbs_g",
+        "fat_g"
+      ],
+      "title": "Nutrition",
+      "type": "object"
+    },
+    "ParseStatus": {
+      "description": "Outcome of one parse call.",
+      "enum": [
+        "success",
+        "partial",
+        "empty",
+        "invalid_output",
+        "error"
+      ],
+      "title": "ParseStatus",
+      "type": "string"
+    },
+    "RejectedItem": {
+      "description": "A raw item from the model output that failed validation.",
+      "properties": {
+        "raw": {
+          "title": "Raw"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raw",
+        "reason"
+      ],
+      "title": "RejectedItem",
+      "type": "object"
+    },
+    "Totals": {
+      "description": "Sums over counted items (ok + estimated), with honesty flags.",
+      "properties": {
+        "kcal": {
+          "title": "Kcal",
+          "type": "number"
+        },
+        "protein_g": {
+          "title": "Protein G",
+          "type": "number"
+        },
+        "carbs_g": {
+          "title": "Carbs G",
+          "type": "number"
+        },
+        "fat_g": {
+          "title": "Fat G",
+          "type": "number"
+        },
+        "items": {
+          "title": "Items",
+          "type": "integer"
+        },
+        "counted": {
+          "title": "Counted",
+          "type": "integer"
+        },
+        "estimated": {
+          "title": "Estimated",
+          "type": "integer"
+        },
+        "amount_unknown": {
+          "title": "Amount Unknown",
+          "type": "integer"
+        },
+        "unmatched": {
+          "title": "Unmatched",
+          "type": "integer"
+        },
+        "includes_estimates": {
+          "title": "Includes Estimates",
+          "type": "boolean"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "rejected": {
+          "default": 0,
+          "title": "Rejected",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kcal",
+        "protein_g",
+        "carbs_g",
+        "fat_g",
+        "items",
+        "counted",
+        "estimated",
+        "amount_unknown",
+        "unmatched",
+        "includes_estimates",
+        "complete"
+      ],
+      "title": "Totals",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "meal_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Meal Text"
+    },
+    "parse_status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ParseStatus"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "parse_error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parse Error"
+    },
+    "rejected_items": {
+      "items": {
+        "$ref": "#/$defs/RejectedItem"
+      },
+      "title": "Rejected Items",
+      "type": "array"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ItemResult"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "totals": {
+      "$ref": "#/$defs/Totals"
+    }
+  },
+  "required": [
+    "meal_text",
+    "parse_status",
+    "items",
+    "totals"
+  ],
+  "title": "AnalysisResult",
+  "type": "object"
+}

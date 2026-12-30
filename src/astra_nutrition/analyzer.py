@@ -55,6 +55,11 @@ DEFAULT_MATCH_CONFIG = MatchConfig(
 DEFAULT_EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 DEFAULT_EMBEDDING_PREFIX = "query: "
 
+# Version of the AnalysisResult format, not of the package: a new food does not
+# change it. Adding a field raises the minor number; removing or renaming one,
+# or adding a status (existing code does not expect it), raises the major one.
+SCHEMA_VERSION = "1.0"
+
 
 class ItemStatus(StrEnum):
     """How one item contributes to the totals."""
@@ -133,6 +138,7 @@ class Totals(BaseModel):
 
 
 class AnalysisResult(BaseModel):
+    schema_version: str = SCHEMA_VERSION
     meal_text: str | None
     parse_status: ParseStatus | None  # None when items were given directly
     parse_error: str | None = None

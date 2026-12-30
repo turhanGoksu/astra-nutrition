@@ -7,6 +7,7 @@ normalization, and matching against a traceable USDA-based food table.
 from importlib.metadata import PackageNotFoundError, version
 
 from astra_nutrition.analyzer import (
+    SCHEMA_VERSION,
     AnalysisResult,
     Analyzer,
     ItemResult,
@@ -17,6 +18,7 @@ from astra_nutrition.analyzer import (
 from astra_nutrition.foods import Food, FoodTable
 
 __all__ = [
+    "SCHEMA_VERSION",
     "AnalysisResult",
     "Analyzer",
     "Food",

@@ -9,6 +9,13 @@ A released version is never changed: fixes ship as a new version.
 
 ## [Unreleased]
 
+### Added
+
+- `AnalysisResult.schema_version` (now `1.0`), the version of the result format.
+  It is separate from the package version: a new food does not change it, a new
+  field raises the minor number, a breaking change the major one. The format is
+  recorded in `docs/schema/analysis_result.json` and guarded by a test.
+
 ### Changed
 
 - `ItemResult` refuses contradicting values when it is created, such as status
