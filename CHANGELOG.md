@@ -9,6 +9,12 @@ A released version is never changed: fixes ship as a new version.
 
 ## [Unreleased]
 
+### Changed
+
+- `ItemResult` refuses contradicting values when it is created, such as status
+  `ok` without `nutrition`. Results of `Analyzer` are the same as before; only
+  code that builds an `ItemResult` itself can see the new `ValidationError`.
+
 ## [0.3.0] - 2026-10-04
 
 Seventeen common Turkish dishes. Results change for meals that mention them,

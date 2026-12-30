@@ -14,7 +14,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from astra_nutrition.amounts import (
     AmountKind,
@@ -73,7 +73,14 @@ class Nutrition(BaseModel):
 
 
 class ItemResult(BaseModel):
-    """One food item of the meal."""
+    """One food item of the meal.
+
+    The status decides which fields are set, checked when an item is created:
+
+    - ``ok``, ``estimated``: ``food_id``, ``grams`` and ``nutrition``;
+    - ``amount_unknown``: ``food_id`` only;
+    - ``unmatched``: none of the three.
+    """
 
     name: str
     amount: str
@@ -91,6 +98,21 @@ class ItemResult(BaseModel):
     amount_detail: str | None = None
     nutrition: Nutrition | None = None
     note: str | None = None
+
+    @model_validator(mode="after")
+    def _fields_match_status(self) -> "ItemResult":
+        """Refuse an item whose status and values contradict each other."""
+        counted = self.status in (ItemStatus.OK, ItemStatus.ESTIMATED)
+        expected = {
+            "food_id": self.status != ItemStatus.UNMATCHED,
+            "grams": counted,
+            "nutrition": counted,
+        }
+        for field, should_be_set in expected.items():
+            if (getattr(self, field) is not None) != should_be_set:
+                rule = "needs" if should_be_set else "must not have"
+                raise ValueError(f"status '{self.status}' {rule} {field}")
+        return self
 
 
 class Totals(BaseModel):
@@ -324,10 +346,26 @@ class Analyzer:
                 grams.grams,
                 f"'{item.amount}' is not in the meal text -> default portion",
             )
-        result = ItemResult(
+        values = None
+        status = ItemStatus.AMOUNT_UNKNOWN
+        if grams.grams is not None:
+            factor = grams.grams / 100
+            values = (
+                food.kcal_100g * factor,
+                food.protein_100g * factor,
+                food.carbs_100g * factor,
+                food.fat_100g * factor,
+            )
+            status = (
+                ItemStatus.ESTIMATED
+                if grams.status == AmountStatus.ASSUMED_PORTION
+                else ItemStatus.OK
+            )
+        # Built once, with its final status, so the model can check it.
+        return ItemResult(
             name=item.name,
             amount=item.amount,
-            status=ItemStatus.AMOUNT_UNKNOWN,
+            status=status,
             food_id=food.id,
             food_name_en=food.name_en,
             food_name_tr=food.name_tr,
@@ -337,24 +375,8 @@ class Analyzer:
             grams=grams.grams,
             amount_status=grams.status,
             amount_detail=grams.detail,
-        )
-        if grams.grams is None:
-            return result, None
-
-        factor = grams.grams / 100
-        values = (
-            food.kcal_100g * factor,
-            food.protein_100g * factor,
-            food.carbs_100g * factor,
-            food.fat_100g * factor,
-        )
-        result.status = (
-            ItemStatus.ESTIMATED
-            if grams.status == AmountStatus.ASSUMED_PORTION
-            else ItemStatus.OK
-        )
-        result.nutrition = _nutrition(values)
-        return result, values
+            nutrition=_nutrition(values) if values is not None else None,
+        ), values
 
 
 def _nutrition(values: tuple[float, float, float, float]) -> Nutrition:
