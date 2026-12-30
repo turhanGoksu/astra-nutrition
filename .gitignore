@@ -31,3 +31,8 @@ data/raw/
 # Package build output
 dist/
 build/
+
+# Personal learning notes
+NOTES.md
+INTERVIEW.md
+PROJECT_REPORT.md
