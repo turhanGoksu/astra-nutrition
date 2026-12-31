@@ -185,11 +185,34 @@ of the name must appear in it (Turkish letters and case folded, whole words).
 A name that fails, such as a food the model invented, goes to `rejected_items`
 with the reason, is not counted, and makes `totals.complete` false
 (`totals.rejected` counts them). `MealParser(..., check_grounding=False)`
-turns the check off.
+turns the check off (`MealParser` is internal, see
+[Public API](#public-api-and-result-format)).
 
 Every matched item also has `food_source` ("USDA SR Legacy, fdc_id …",
 "USDA FNDDS …" or the source you gave for your own foods), `match_method`
 (`exact`, `fuzzy`, `llm`) and `amount_detail` (how the grams were obtained).
+
+## Public API and result format
+
+The public API is what you can import from `astra_nutrition` itself: `Analyzer`,
+`FoodTable`, the result types and their enums, and `FoodTableError`. Submodules
+such as `astra_nutrition.parser` are internal and may change in any release.
+
+Every result carries a `schema_version` (now `1.0`), the version of its format.
+It is separate from the package version: adding foods does not change it.
+
+| Change to the format | Version |
+|---|---|
+| New field | minor (`1.0` → `1.1`) |
+| Field removed, renamed or given another meaning; new item status | major (`1.0` → `2.0`) |
+
+A new status is a breaking change because code written for the current four
+does not expect it. The JSON Schema is in
+[docs/schema/analysis_result.json](https://github.com/turhanGoksu/astra-nutrition/blob/main/docs/schema/analysis_result.json);
+a test fails when the code no longer matches it. When an `ItemResult` is
+created, it also checks what the schema does not express: an `ok` or `estimated`
+item needs grams and nutrition, an `amount_unknown` or `unmatched` one must not
+have them. Changing an item afterwards is not checked.
 
 ## Add your own foods
 
@@ -461,8 +484,11 @@ redistributing the data in an open-source package.
 
 ## Roadmap
 
-- **v0.4:** descriptive words in names (`acılı`, `bol köpüklü`, `ev yapımı`,
-  `yanında X`), the main source of misses on the v0.2 test meals; keep a food
+- **v0.4:** a fixed public API and a versioned result format, the base for an
+  MCP server and an example agent, which come next.
+- **Later:** descriptive words in names (`acılı`, `bol köpüklü`, `ev yapımı`,
+  `yanında X`), the main source of misses on the v0.2 test meals. First planned
+  for v0.3, then v0.4, and postponed again for the item above. Also keep a food
   the parser put in the amount when the name is only a meal time. Measure on
   a new test set with a written labeling guideline, since the v0.2 test set
   has been seen.

@@ -2,10 +2,14 @@
 
 Offline by default: a quantized GGUF parser on CPU, deterministic amount
 normalization, and matching against a traceable USDA-based food table.
+
+The names in ``__all__`` are the public API. Submodules are internal and may
+change in any release.
 """
 
 from importlib.metadata import PackageNotFoundError, version
 
+from astra_nutrition.amounts import AmountStatus
 from astra_nutrition.analyzer import (
     SCHEMA_VERSION,
     AnalysisResult,
@@ -15,17 +19,24 @@ from astra_nutrition.analyzer import (
     Nutrition,
     Totals,
 )
-from astra_nutrition.foods import Food, FoodTable
+from astra_nutrition.foods import Food, FoodTable, FoodTableError
+from astra_nutrition.matcher import MatchMethod
+from astra_nutrition.parser import ParseStatus, RejectedItem
 
 __all__ = [
     "SCHEMA_VERSION",
+    "AmountStatus",
     "AnalysisResult",
     "Analyzer",
     "Food",
     "FoodTable",
+    "FoodTableError",
     "ItemResult",
     "ItemStatus",
+    "MatchMethod",
     "Nutrition",
+    "ParseStatus",
+    "RejectedItem",
     "Totals",
 ]
 

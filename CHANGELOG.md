@@ -15,6 +15,10 @@ A released version is never changed: fixes ship as a new version.
   It is separate from the package version: a new food does not change it, a new
   field raises the minor number, a breaking change the major one. The format is
   recorded in `docs/schema/analysis_result.json` and guarded by a test.
+- The public API is defined: the names in `astra_nutrition.__all__`. It now also
+  has the types needed to read a result or catch a bad food file:
+  `ParseStatus`, `RejectedItem`, `AmountStatus`, `MatchMethod` and
+  `FoodTableError`. Submodules are internal.
 
 ### Changed
 
