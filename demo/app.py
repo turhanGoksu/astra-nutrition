@@ -1,7 +1,7 @@
 """Gradio demo of astra-nutrition (local Docker, or a Hugging Face Space).
 
 The demo installs the released wheel (see requirements.txt), not this
-repository, so it shows exactly what `pip install astra-nutrition==0.3.0` gives. It runs
+repository, so it shows exactly what `pip install astra-nutrition==0.4.0` gives. It runs
 offline on the CPU: no LLM judge, no API keys, and the meal text is not
 stored. A public demo with the judge would spend one shared key for every
 visitor and give different results at busy times.
@@ -27,7 +27,7 @@ EXAMPLES = [
     "1 kase yoğurt, bir avuç ceviz ve 2 yemek kaşığı bal",
     "2 boiled eggs, 100 g rice and an apple",
     "öğlen 1 kase mercimek çorbası, biraz pilav ve 1 dilim baklava",
-    "akşam 2 lahmacun, 1 bardak ayran ve biraz cacık",
+    "akşam 2 lahmacun, 1 bardak ayran ve 1 porsiyon kokoreç",
 ]
 INTRO = """\
 # astra-nutrition

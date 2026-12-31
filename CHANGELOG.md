@@ -9,6 +9,17 @@ A released version is never changed: fixes ship as a new version.
 
 ## [Unreleased]
 
+### Fixed
+
+- The `v0.4.0` tag was set one commit early: its `pyproject.toml` still says
+  0.3.0, and the README on PyPI shows the old demo image. The library code in
+  the published package is the same as in the tag, so the tag stays.
+
+## [0.4.0] - 2026-12-31
+
+A fixed public API and a versioned result format. Foods, matching and every
+number are the same as in 0.3.0.
+
 ### Added
 
 - `AnalysisResult.schema_version` (now `1.0`), the version of the result format.
@@ -185,7 +196,8 @@ First public release (alpha).
 - Fuzzy matching can match a modified dish to its base food
   (`Etli Kuru Fasulye`).
 
-[Unreleased]: https://github.com/turhanGoksu/astra-nutrition/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/turhanGoksu/astra-nutrition/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.4.0
 [0.3.0]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.3.0
 [0.2.1]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.2.1
 [0.2.0]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.2.0
