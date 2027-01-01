@@ -9,13 +9,18 @@ A released version is never changed: fixes ship as a new version.
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-01
+
+One fix. Meals with at least one food read give the same results as in 0.4.0.
+
 ### Fixed
 
 - `totals.complete` was true, with 0 kcal, when the parser failed or found no
   food in the meal. It is now false. All earlier versions are affected.
 - The `v0.4.0` tag was set one commit early: its `pyproject.toml` still says
-  0.3.0, and the README on PyPI shows the old demo image. The library code in
-  the published package is the same as in the tag, so the tag stays.
+  0.3.0, and its README on PyPI shows an old demo image. The library code in
+  the published package is the same as in the tag, so the tag stays. In 0.4.1
+  the tag, the package and the image match again.
 
 ## [0.4.0] - 2026-12-31
 
@@ -198,7 +203,8 @@ First public release (alpha).
 - Fuzzy matching can match a modified dish to its base food
   (`Etli Kuru Fasulye`).
 
-[Unreleased]: https://github.com/turhanGoksu/astra-nutrition/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/turhanGoksu/astra-nutrition/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.4.1
 [0.4.0]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.4.0
 [0.3.0]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.3.0
 [0.2.1]: https://github.com/turhanGoksu/astra-nutrition/releases/tag/v0.2.1

@@ -1,5 +1,5 @@
-# The released wheel, verified by its SHA-256 (the hash in the v0.4.0 notes):
+# The released wheel, verified by its SHA-256 (the hash in the v0.4.1 notes):
 # pip refuses the file if a single byte differs. To move the demo to a new
 # release, change the version in the URL and the hash together.
-astra-nutrition @ https://github.com/turhanGoksu/astra-nutrition/releases/download/v0.4.0/astra_nutrition-0.4.0-py3-none-any.whl#sha256=963aa44d503976472c8056663b825f5653b252a6f6d5dde2754c24938d87ea36
+astra-nutrition @ https://github.com/turhanGoksu/astra-nutrition/releases/download/v0.4.1/astra_nutrition-0.4.1-py3-none-any.whl#sha256=ebdfb0ef97cf3b9c189478f8115d0925834a568b708fed20cbe598ab925544b5
 gradio==6.29.0
