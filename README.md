@@ -176,7 +176,8 @@ docker compose logs -f api        # first start: model download, then "startup c
 | `amount_unknown` | Food found, but the amount could not be read (`bir tutam`), or it is a count of a dish whose only piece size is a US one (`2 baklava`) | no (a guess could be 100× off) |
 | `unmatched` | The food is not in the table | no |
 
-`totals.complete` is false when any item is not counted. An unmatched item is
+`totals.complete` is false when any item is not counted, or when no food was
+read from the meal at all (the parser failed or found none). An unmatched item is
 always reported; it is never replaced by the "nearest" food, because a wrong
 food is silent wrong data while an unmatched item is visible. The closest
 candidate is kept in `best_candidate_food_id` for debugging only.

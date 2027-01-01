@@ -133,7 +133,9 @@ class Totals(BaseModel):
     amount_unknown: int
     unmatched: int
     includes_estimates: bool  # some counted grams are default portions
-    complete: bool  # every item is counted and the parser rejected none
+    # Every item is counted, the parser rejected none, and it read at least one:
+    # "no food found" may also mean that the parser missed it.
+    complete: bool
     rejected: int = 0  # items the parser checks refused (see rejected_items)
 
 
@@ -257,6 +259,9 @@ class Analyzer:
         if parsed.rejected_items:
             # A rejected item may be a real food: the total leaves it out.
             result.totals.rejected = len(parsed.rejected_items)
+            result.totals.complete = False
+        if not result.items:
+            # The parser failed or found no food, so 0 kcal is not an answer.
             result.totals.complete = False
         return result
 

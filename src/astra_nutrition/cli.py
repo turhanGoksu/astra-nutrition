@@ -96,7 +96,9 @@ def render(result: AnalysisResult) -> str:
     )
     if t.includes_estimates:
         lines.append(f"* {t.estimated} item(s) use a default portion (estimate).")
-    if not t.complete:
+    if not result.items:
+        lines.append(f"No food was read from the meal ({result.parse_status}).")
+    elif not t.complete:
         rejected = f", {t.rejected} rejected by the parser checks" if t.rejected else ""
         lines.append(
             f"Not counted: {t.unmatched} unmatched, "

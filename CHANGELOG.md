@@ -11,6 +11,8 @@ A released version is never changed: fixes ship as a new version.
 
 ### Fixed
 
+- `totals.complete` was true, with 0 kcal, when the parser failed or found no
+  food in the meal. It is now false. All earlier versions are affected.
 - The `v0.4.0` tag was set one commit early: its `pyproject.toml` still says
   0.3.0, and the README on PyPI shows the old demo image. The library code in
   the published package is the same as in the tag, so the tag stays.

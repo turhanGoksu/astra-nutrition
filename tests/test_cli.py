@@ -69,3 +69,10 @@ def test_judge_without_settings_exits_with_2_and_names_them(
         monkeypatch.delenv(name, raising=False)
     assert cli.main(["1 muz", "--judge", "openai-compatible"]) == 2
     assert "JUDGE_MODEL, JUDGE_BASE_URL" in capsys.readouterr().err
+
+
+def test_text_output_says_when_no_food_was_read() -> None:
+    parser = MealParser(FakeLlm('{"items": []}'))
+    output = cli.render(Analyzer(parser=parser).analyze("2 yumurta"))
+    assert "No food was read from the meal (empty)." in output
+    assert "Not counted" not in output

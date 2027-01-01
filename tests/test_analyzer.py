@@ -267,3 +267,19 @@ def test_names_that_are_not_lists_stay_whole(name: str, food_id: str | None) -> 
 )
 def test_dish_kinds_default_or_stay_unmatched(name: str, food_id: str | None) -> None:
     assert ANALYZER.analyze_items([(name, "")]).items[0].food_id == food_id
+
+
+@pytest.mark.parametrize(
+    ("llm", "status"),
+    [
+        (FakeLlm(error=RuntimeError("boom")), ParseStatus.ERROR),
+        (FakeLlm("I think you ate well"), ParseStatus.INVALID_OUTPUT),
+        (FakeLlm('{"items": []}'), ParseStatus.EMPTY),
+    ],
+)
+def test_a_meal_with_no_item_read_is_never_complete(
+    llm: FakeLlm, status: ParseStatus
+) -> None:
+    result = Analyzer(parser=MealParser(llm)).analyze("2 yumurta")
+    assert result.parse_status == status
+    assert (result.totals.kcal, result.totals.complete) == (0.0, False)
