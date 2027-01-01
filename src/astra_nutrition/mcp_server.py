@@ -42,9 +42,12 @@ Every number you give the user must come from a tool result; never fill a gap
 with your own estimate. Read the status of every item:
 - ok: counted.
 - estimated: counted with a default portion; say that it is an estimate.
-- amount_unknown: NOT counted; ask the user for an amount (grams, pieces, ...).
+- amount_unknown: NOT counted; ask the user for an amount. Grams always work;
+  pieces, slices, glasses or spoons work only for some foods.
 - unmatched: NOT counted; tell the user that the food is not in the table. Do
   not replace it with a similar food.
+Never add numbers up yourself. For a new total, call analyze_items with all the
+foods again, the old and the new ones, and use its totals.
 When totals.complete is false, say that the total leaves something out.
 """
 
@@ -119,8 +122,9 @@ def create_server(analyzer: Analyzer | None = None) -> MCPServer:
     ) -> AnalysisResult:
         """Compute nutrition for foods whose names and amounts are already known.
 
-        Use it after the user answered a question about an amount: pass the
-        food and the new amount. For a free-text meal use analyze_meal.
+        Use it after the user answered a question about an amount: pass all the
+        foods of the meal, not only the changed one, so that the totals are
+        right. For a free-text meal use analyze_meal.
         """
         return analyzer.analyze_items((item.name, item.amount) for item in items)
 
