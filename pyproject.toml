@@ -37,6 +37,7 @@ Model = "https://huggingface.co/Turhan123/astra-meal-parser-gguf"
 
 [project.scripts]
 astra-nutrition = "astra_nutrition.cli:main"
+astra-nutrition-mcp = "astra_nutrition.mcp_server:main"
 
 [project.optional-dependencies]
 # LLM judge for items exact/fuzzy matching cannot resolve. Embeddings retrieve
@@ -46,6 +47,8 @@ judge = [
     "torch>=2.2",
     "httpx>=0.28,<1",
 ]
+# MCP server (astra-nutrition-mcp): the analyzer as tools for LLM applications.
+mcp = ["mcp>=2.4,<3"]
 # PostgreSQL + pgvector backend instead of the in-memory default.
 postgres = [
     "psycopg[binary]>=3.3,<4",

@@ -92,6 +92,43 @@ The volume keeps the downloaded model, so only the first start waits for it.
 `demo/` is also a ready Hugging Face Docker Space, but there is no hosted link:
 Docker and Gradio Spaces on free CPU need a paid PRO subscription.
 
+## MCP server
+
+[MCP](https://modelcontextprotocol.io) is an open standard for connecting LLM
+applications to external tools and data. The server lets any MCP host, such as
+Claude Desktop, Claude Code or your own agent, use this library as a tool.
+It is not in a release yet; until 0.5.0, install it from a clone with
+`pip install ".[mcp]"`.
+
+```bash
+pip install "astra-nutrition[mcp]"
+claude mcp add astra-nutrition -- astra-nutrition-mcp   # for example, Claude Code
+```
+
+The host starts `astra-nutrition-mcp` itself and talks to it over stdio. If it
+does not find the command, give the full path (`which astra-nutrition-mcp`).
+The parser model is loaded on the first `analyze_meal` call, and downloaded
+(~1 GB) if it is not in the cache yet.
+
+| Tool | Input | Use |
+|---|---|---|
+| `analyze_meal` | `meal_text`, up to 1000 characters | a meal in the user's own words |
+| `analyze_items` | `items`: up to 50 `{name, amount}` pairs | known foods, for example after the user answered "how much?"; skips the parser model |
+
+- **Statuses survive.** Both tools return the full `AnalysisResult` with every
+  status, rejected item and flag. An `unmatched` food or an unreadable amount is
+  a normal result, so the foods that were found are not lost.
+- **Errors mean there is no result:** empty input, a parser that failed, or a
+  model that could not be loaded. The message is written for the calling model;
+  details stay in the server's log.
+- **No food search tool, on purpose.** It would offer the nearest foods of a
+  missing one (`kokoreç` → cola, similarity 0.18), and a model could pick one
+  silently.
+- **What it cannot check:** the server sees what the model sends, not what the
+  user wrote. If a model sends `Köfte` for a user's `kokoreç`, it gets köfte's
+  numbers. The server's instructions tell models not to do this, but only the
+  host can enforce it.
+
 ## Web API
 
 A thin FastAPI layer over the library (`app/`). Run it from the project root

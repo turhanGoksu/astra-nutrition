@@ -1,6 +1,8 @@
 # Development and CI dependencies (never installed into the Docker image).
 -r requirements.txt
 -r requirements-judge.txt
+# MCP server (the [mcp] extra)
+mcp==2.4.1
 # The astra-nutrition package itself, editable (its deps are pinned above).
 -e .
 

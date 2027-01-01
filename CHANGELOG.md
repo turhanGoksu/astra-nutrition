@@ -9,6 +9,12 @@ A released version is never changed: fixes ship as a new version.
 
 ## [Unreleased]
 
+### Added
+
+- MCP server (`astra-nutrition-mcp`, `[mcp]` extra) with two tools,
+  `analyze_meal` and `analyze_items`. Both return the full `AnalysisResult`;
+  a tool error means that there is no result at all.
+
 ## [0.4.1] - 2027-01-01
 
 One fix. Meals with at least one food read give the same results as in 0.4.0.
