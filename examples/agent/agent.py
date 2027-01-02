@@ -250,10 +250,14 @@ def _item_line(item: ItemResult) -> str:
 
 
 async def main() -> None:
+    effort = os.environ.get("AGENT_REASONING_EFFORT", "none")
     model = OpenAICompatibleModel(
         model=os.environ.get("AGENT_MODEL", "qwen3:1.7b"),
         base_url=os.environ.get("AGENT_BASE_URL", "http://127.0.0.1:11434/v1"),
         api_key=os.environ.get("AGENT_API_KEY", "ollama"),
+        # Without thinking the small model answers in seconds; set it to "" for a
+        # server that does not know this option.
+        extra={"reasoning_effort": effort} if effort else {},
     )
     server = StdioServerParameters(
         command=sys.executable, args=["-m", "astra_nutrition.mcp_server"]

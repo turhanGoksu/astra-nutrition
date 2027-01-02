@@ -4,12 +4,14 @@ import asyncio
 import json
 from typing import Any
 
+import pytest
 from mcp import Client
 
 from astra_nutrition import Analyzer
 from astra_nutrition.mcp_server import create_server
 from astra_nutrition.parser import MealParser
 from examples.agent.agent import NO_RESULT, STEP_LIMIT, MealAgent, Reply
+from examples.agent.guards import grams_only
 from tests.test_parser import FakeLlm
 
 
@@ -195,3 +197,18 @@ def test_what_the_parser_could_not_read_stays_reported() -> None:
     analyzer = Analyzer(parser=MealParser(FakeLlm(parsed)))
     _, reply = run(model, meal, "30 gram", analyzer=analyzer)
     assert "79.5 kcal" in reply.text and "Bu toplam eksik" in reply.text
+
+
+@pytest.mark.parametrize(
+    ("message", "amount"),
+    [
+        ("30 gramdı", "30 g"),
+        ("30", "30 g"),
+        ("12,5 gr.", "12,5 g"),
+        ("2 dilim", None),
+        ("30 gramdı, lahmacun da 3 taneydi", None),
+        ("bilmiyorum", None),
+    ],
+)
+def test_only_a_plain_amount_is_read_as_grams(message: str, amount: str | None) -> None:
+    assert grams_only(message) == amount

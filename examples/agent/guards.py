@@ -33,9 +33,13 @@ def words(text: str) -> list[str]:
 
 
 def grams_only(message: str) -> str | None:
-    """The amount, if the message is nothing but one ("30 gramdı" -> "30 g")."""
+    """The amount, if the message is nothing but one ("30 gramdı" -> "30 g").
+
+    A bare number counts too: the agent asked for grams, while the analyzer
+    would read "30" as 30 pieces.
+    """
     match = re.fullmatch(
-        r"\s*(\d+(?:[.,]\d+)?)\s*(?:g|gr|gram)(?:d[ıi]r?)?\s*[.!]?\s*",
+        r"\s*(\d+(?:[.,]\d+)?)\s*(?:(?:g|gr|gram)(?:d[ıi]r?)?)?\s*[.!]?\s*",
         message.lower(),
     )
     return f"{match[1]} g" if match else None
