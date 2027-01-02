@@ -118,17 +118,23 @@ RIGHT = items(("Lahmacun", "2"), ("Ayran", "1 bardak"), ("Peynir", "30 gram"))
 
 
 def test_an_answer_about_one_food_cannot_change_another() -> None:
-    wrong = items(("Lahmacun", "30 gram"), ("Ayran", "1 bardak"), ("Peynir", ""))
+    wrong = items(("Lahmacun", "30 gram"), ("Ayran", "1"), ("Peynir", "bir tutam"))
     model = ScriptedModel(FIRST, say("done"), wrong, RIGHT, say("done"))
     _, reply = run(model, LUNCH, "30 gramdı peynir")
+    assert "Lahmacun: 250 g" in reply.text and "Ayran: 200 g" in reply.text
     assert "Toplam: 696.7 kcal" in reply.text
-    error = [m["content"] for m in model.seen[-1] if m["role"] == "tool"][1]
-    assert "'Lahmacun' must stay as '2'" in error and "'Peynir'" in error
 
 
-def test_a_forgotten_food_is_refused() -> None:
+def test_an_answer_the_model_drops_is_not_replaced_by_a_guess() -> None:
+    dropped = items(("Peynir", ""))
+    model = ScriptedModel(FIRST, say("done"), dropped, say("done"))
+    _, reply = run(model, LUNCH, "30 gramdı peynir")
+    assert reply.text == NO_RESULT
+
+
+def test_the_model_may_send_only_the_changed_food() -> None:
     only_cheese = items(("Peynir", "30 gram"))
-    model = ScriptedModel(FIRST, say("done"), only_cheese, RIGHT, say("done"))
+    model = ScriptedModel(FIRST, say("done"), only_cheese, say("done"))
     _, reply = run(model, LUNCH, "30 gramdı peynir")
     assert "Toplam: 696.7 kcal" in reply.text
 
@@ -197,6 +203,7 @@ def test_what_the_parser_could_not_read_stays_reported() -> None:
     analyzer = Analyzer(parser=MealParser(FakeLlm(parsed)))
     _, reply = run(model, meal, "30 gram", analyzer=analyzer)
     assert "79.5 kcal" in reply.text and "Bu toplam eksik" in reply.text
+    assert "Emin olamadığım için saymadım: Elma (1)" in reply.text
 
 
 @pytest.mark.parametrize(
@@ -212,3 +219,45 @@ def test_what_the_parser_could_not_read_stays_reported() -> None:
 )
 def test_only_a_plain_amount_is_read_as_grams(message: str, amount: str | None) -> None:
     assert grams_only(message) == amount
+
+
+def test_a_new_meal_is_added_to_the_day() -> None:
+    """Found by a user: this was refused as "the old foods are missing"."""
+    dinner = items(("ciğer", "1 porsiyon"), ("tavuk", "5 kilo"), ("su", "1 bardak"))
+    model = ScriptedModel(items(("Kola", "2")), say("done"), dinner, say("done"))
+    first, second = run(
+        model, "2 kola", "bir porsiyon ciğer, 5 kilo tavuk, bir bardak su"
+    )
+    assert "Toplam: 310.8 kcal" in first.text
+    assert [i.name for i in second.result.items] == ["Kola", "ciğer", "tavuk", "su"]
+    assert "Toplam: 9260.8 kcal" in second.text
+
+
+def test_the_old_list_is_not_shown_as_the_answer_to_a_new_meal() -> None:
+    old = items(("Kola", "2"))
+    model = ScriptedModel(old, say("done"), old, say("done"))
+    _, reply = run(model, "2 kola", "1 bardak ayran")
+    assert reply.text == NO_RESULT
+
+
+def test_the_same_food_in_a_new_meal_is_added_not_replaced() -> None:
+    parsed = '{"items": [{"name": "Ayran", "amount": "1 bardak"}]}'
+    model = ScriptedModel(
+        items(("Ayran", "1 bardak")),
+        say("done"),
+        use("analyze_meal", {"meal_text": "akşam 1 bardak ayran"}),
+        say("done"),
+    )
+    analyzer = Analyzer(parser=MealParser(FakeLlm(parsed)))
+    _, reply = run(model, "1 bardak ayran", "akşam 1 bardak ayran", analyzer=analyzer)
+    assert reply.text.count("Ayran: 200 g") == 2
+
+
+def test_a_new_day_starts_empty() -> None:
+    model = ScriptedModel(
+        items(("Kola", "2")), say("done"), items(("Muz", "1")), say("done")
+    )
+    _, reset, reply = run(model, "2 kola", "sıfırla", "1 muz")
+    assert reset.result is None
+    assert [i.name for i in reply.result.items] == ["Muz"]
+    assert "2 kola" not in [m["content"] for m in model.seen[-1]]
